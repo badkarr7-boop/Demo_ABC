@@ -2,11 +2,19 @@ const OPEN_CORPORATES_API_BASE = "https://api.opencorporates.com/v0.4";
 
 type Primitive = string | number | boolean | undefined | null;
 
-function buildUrl(path: string, params: Record<string, Primitive> = {}): URL {
+function buildUrl(
+  path: string,
+  params?: Record<string, Primitive> | URLSearchParams
+): URL {
   const url = new URL(path, OPEN_CORPORATES_API_BASE);
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === null) continue;
-    url.searchParams.set(key, String(value));
+  if (params instanceof URLSearchParams) {
+    // Copy provided params
+    params.forEach((value, key) => url.searchParams.set(key, value));
+  } else if (params && typeof params === "object") {
+    for (const [key, value] of Object.entries(params)) {
+      if (value === undefined || value === null) continue;
+      url.searchParams.set(key, String(value));
+    }
   }
   const apiToken = process.env.OPEN_CORPORATES_API_TOKEN;
   if (apiToken) url.searchParams.set("api_token", apiToken);
@@ -57,7 +65,12 @@ export interface OpenCorporatesCompanyDetail {
 export async function searchCompanies(
   params: SearchCompaniesParams
 ): Promise<OpenCorporatesSearchResults> {
-  const url = buildUrl("/companies/search", params);
+  const sp = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null) continue;
+    sp.set(key, String(value));
+  }
+  const url = buildUrl("/companies/search", sp);
   const res = await fetch(url, { next: { revalidate: 60 } });
   if (!res.ok) {
     throw new Error(`OpenCorporates search failed: ${res.status}`);
