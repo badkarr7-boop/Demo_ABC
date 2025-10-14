@@ -1,8 +1,15 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is a **B2B Company Portal** built with [Next.js](https://nextjs.org) and Tailwind CSS, integrating company data from the OpenCorporates API via server-side API routes.
 
 ## Getting Started
 
-First, run the development server:
+First, copy the environment file and optionally add your OpenCorporates API token:
+
+```bash
+cp .env.example .env
+# edit .env and set OPEN_CORPORATES_API_TOKEN=...
+```
+
+Then run the development server:
 
 ```bash
 npm run dev
@@ -16,7 +23,18 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open the home page to search for companies. Click a result to view the company detail, including legal status, jurisdiction, type, and key dates.
+
+Key routes:
+
+- UI: `src/app/page.tsx` (search) and `src/app/company/[jurisdiction_code]/[company_number]/page.tsx`
+- API proxy routes:
+  - `GET /api/opencorporates/search?q=...&jurisdiction_code=...&current_status=...`
+  - `GET /api/opencorporates/company/{jurisdiction_code}/{company_number}`
+
+Implementation notes:
+
+- All calls to OpenCorporates are performed server-side in API routes. The optional `OPEN_CORPORATES_API_TOKEN` is forwarded automatically when present.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
